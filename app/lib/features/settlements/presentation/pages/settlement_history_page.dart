@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/error/failure.dart';
 import '../../../../core/format/xof_format.dart';
 import '../../../balances/domain/entities/settlement_suggestion.dart';
 import '../../../groups/domain/entities/group_member.dart';
@@ -124,7 +125,7 @@ class _SettlementHistoryViewState extends State<_SettlementHistoryView> {
         type: _type, from: _range?.start, to: _range?.end);
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Règlement confirmé.')));
     } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_errorMessage(e))));
     }
   }
 
@@ -161,7 +162,7 @@ class _SettlementHistoryViewState extends State<_SettlementHistoryView> {
             await context.read<SettlementHistoryCubit>().create(fromUserId: fromId, toUserId: toId, amount: int.parse(amount.text));
             if (dialogContext.mounted) Navigator.pop(dialogContext);
             _load();
-          } catch (e) { if (dialogContext.mounted) ScaffoldMessenger.of(dialogContext).showSnackBar(SnackBar(content: Text(e.toString()))); }
+          } catch (e) { if (dialogContext.mounted) ScaffoldMessenger.of(dialogContext).showSnackBar(SnackBar(content: Text(_errorMessage(e)))); }
         }, child: const Text('Enregistrer'))],
     )));
     amount.dispose();
@@ -171,6 +172,7 @@ class _SettlementHistoryViewState extends State<_SettlementHistoryView> {
     final range = await showDateRangePicker(context: context, firstDate: DateTime(2020), lastDate: DateTime.now(), initialDateRange: _range);
     if (range != null) { setState(() { _range = range; _page = 1; }); _load(); }
   }
+  String _errorMessage(Object e) => e is Failure ? e.message : 'Une erreur est survenue. Réessayez.';
   String _date(DateTime date) => '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
 }
 

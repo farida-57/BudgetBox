@@ -34,8 +34,8 @@ class SettlementHistoryCubit extends Cubit<SettlementHistoryState> {
       if (!isClosed) emit(SettlementHistoryLoaded(result));
     } on Failure catch (error) {
       if (!isClosed) emit(SettlementHistoryError(error.message));
-    } catch (error) {
-      if (!isClosed) emit(SettlementHistoryError(error.toString()));
+    } catch (_) {
+      if (!isClosed) emit(SettlementHistoryError('Une erreur est survenue. Réessayez.'));
     }
   }
 

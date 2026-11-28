@@ -94,7 +94,7 @@ export class SettlementService {
       const memberId = new mongoose.Types.ObjectId(query.memberId);
       conditions.push({ $or: [
         { type: 'settlement', fromUserId: memberId }, { type: 'settlement', toUserId: memberId },
-        { type: 'expense', payerId: memberId }, { type: 'expense', 'participants.userId': memberId },
+        { type: 'expense', payerId: memberId }, { type: 'expense', 'shares.userId': memberId },
       ] });
     }
     if (query.payerId) {
@@ -108,7 +108,7 @@ export class SettlementService {
       { $addFields: { type: { $literal: 'settlement' }, occurredAt: '$createdAt' } },
       { $unionWith: { coll: 'expenses', pipeline: [
         { $match: { groupId: groupObjectId } },
-        { $addFields: { type: { $literal: 'expense' }, occurredAt: { $ifNull: ['$spentAt', '$createdAt'] } } },
+        { $addFields: { type: { $literal: 'expense' }, occurredAt: { $ifNull: ['$date', '$createdAt'] } } },
       ] } },
       ...(conditions.length ? [{ $match: { $and: conditions } }] : []),
       { $sort: { occurredAt: -1, _id: -1 } },
