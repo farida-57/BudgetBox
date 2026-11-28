@@ -1,4 +1,4 @@
-﻿import cors from 'cors';
+import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { env } from './config/environment';
@@ -42,4 +42,3 @@ export function createApp() {
 
   return app;
 }
-
