@@ -11,28 +11,49 @@ class ProfilePage extends StatefulWidget {
   State<ProfilePage> createState() => _ProfilePageState();
 }
 
+class _DisplayNameDialog extends StatefulWidget {
+  const _DisplayNameDialog({required this.current});
+  final String current;
+
+  @override
+  State<_DisplayNameDialog> createState() => _DisplayNameDialogState();
+}
+
+class _DisplayNameDialogState extends State<_DisplayNameDialog> {
+  late final TextEditingController _controller = TextEditingController(text: widget.current);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Nom d\'affichage'),
+      content: TextField(
+        controller: _controller,
+        decoration: const InputDecoration(labelText: 'Nom d\'affichage'),
+        autofocus: true,
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler')),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: const Text('Enregistrer'),
+        ),
+      ],
+    );
+  }
+}
+
 class _ProfilePageState extends State<ProfilePage> {
   Future<void> _editDisplayName(BuildContext context, String current) async {
-    final controller = TextEditingController(text: current);
     final result = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Nom d\'affichage'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(labelText: 'Nom d\'affichage'),
-          autofocus: true,
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: const Text('Enregistrer'),
-          ),
-        ],
-      ),
+      builder: (ctx) => _DisplayNameDialog(current: current),
     );
-    controller.dispose();
     if (result == null || result.isEmpty || result == current) return;
     if (!context.mounted) return;
 
